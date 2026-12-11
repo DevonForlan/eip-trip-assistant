@@ -77,13 +77,13 @@ It prompts for the trip date, times, location and reason, then:
 
 Any answer other than `y` stops immediately, leaving the form on screen unsent.
 
-### Missed punch (補刷卡申請)
+### Missed punch
 
 ```powershell
 python src/punch_main.py
 ```
 
-Prompts for the date, one to six punch times, the reason (忘記刷卡 / 未發卡片 / 其他)
+Prompts for the date, one to six punch times, the reason (forgot to punch / card not issued / other)
 and an optional note, then follows the same steps: a server-side check for an
 existing missed-punch form on that date, filling the live form, reading it back,
 and a second `y` before sending.
