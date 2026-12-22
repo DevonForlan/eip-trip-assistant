@@ -78,3 +78,11 @@ def test_unknown():
 def test_bare_month_day_rolls_back_a_year_when_far_ahead():
     assert ip.parse_date("補打卡 12/30", date(2026, 3, 1)) == date(2025, 12, 30)
     assert ip.parse_date("12/24", TODAY) == date(2026, 12, 24)
+
+
+def test_one_full_date_is_not_reported_as_several():
+    it = parse("申請 2026/12/01 09:00-18:30 出差，地點Example Corp 100 Sample Rd 4F，事由系統建置/維運")
+    assert not it.notes and not it.missing
+    assert it.fields["location"] == "Example Corp 100 Sample Rd 4F"
+    assert it.fields["reason"] == "系統建置/維運"
+    assert ip.parse_request("12/1 12/2 出差", today=TODAY).notes

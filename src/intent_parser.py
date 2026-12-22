@@ -132,7 +132,7 @@ def _parse_trip(text: str, today: date) -> Intent:
                        ("transport", transport or ""), ("note", note or "")):
         it.fields[key] = value
     # A multi-day trip is not what the form's single date field expresses.
-    if len(_DATE_FULL.findall(text)) + len(_DATE_MD.findall(text)) > 1:
+    if len(_DATE_FULL.findall(text)) + len(_DATE_MD.findall(_DATE_FULL.sub(' ', text))) > 1:
         it.notes.append("Several dates found - the trip form takes ONE date; only the first is used.")
     for key in ("date", "start_time", "end_time", "location", "reason"):
         if not it.fields.get(key):
