@@ -36,9 +36,12 @@ The full investigation is in [`docs/`](docs/).
 ## Install
 
 ```powershell
-pip install -r requirements.txt
-playwright install chromium
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt pytest
+.\.venv\Scripts\playwright install chromium
 ```
+
+(`.venv/` is gitignored. Run everything below with `.\.venv\Scripts\python`.)
 
 Windows only: sign-in depends on Windows Integrated Authentication
 (NTLM/Negotiate) and SSPI.
@@ -60,6 +63,23 @@ EIP_AUTH_ALLOWLIST=*.your-domain
 sign-in is always performed by the browser via Windows Integrated Authentication.
 
 ## Use
+
+### One sentence (trip / missed punch)
+
+```powershell
+python src/assistant.py "幫我申請 12/24 09:00～18:00 出差，地點台北，事由客戶系統維護"
+python src/assistant.py "幫我補登昨天 18:05 的下班打卡，原因是忘記打卡"
+python src/assistant.py --dry-run "..."    # parse only - nothing is opened or sent
+```
+
+It classifies the sentence, shows how it was understood, asks for anything the
+sentence did not say (nothing is guessed), then hands over to the flows below -
+including their duplicate check, read-back and **second `y` before sending**.
+A leave sentence is recognised but cannot be filed yet
+(see [`docs/leave-form-status.md`](docs/leave-form-status.md)). Requires the
+corporate VPN (`python scripts/ensure_vpn.py`; sign-in and 2FA are yours).
+
+### Trip
 
 ```powershell
 python src/main.py
@@ -87,6 +107,17 @@ Prompts for the date, one to six punch times, the reason (forgot to punch / card
 and an optional note, then follows the same steps: a server-side check for an
 existing missed-punch form on that date, filling the live form, reading it back,
 and a second `y` before sending.
+
+## Status
+
+| Feature | State |
+|---|---|
+| Trip registration (ESSF21) | Complete; has filed real documents. Not re-run since the 2026-12 folder move |
+| Missed punch (ESSF03) | Complete; field ids verified on the live form. End-to-end send not re-run since the move |
+| Leave | **Not implemented** - FormID/fields undiscovered |
+| One-sentence entry | Trip and punch routed; leave recognised only |
+
+Recovery details and test report: [`docs/migration-recovery-2026-12.md`](docs/migration-recovery-2026-12.md).
 
 ## Safety design
 

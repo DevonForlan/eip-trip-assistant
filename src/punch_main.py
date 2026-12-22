@@ -65,8 +65,13 @@ def final_submit_confirmation(actual: dict) -> bool:
     return input("Final confirmation - really send? [y/N] ").strip().lower() == "y"
 
 
-def main():
-    req = collect_punch_request()
+def main(req=None):
+    """`req` may be pre-filled (src/assistant.py); the confirmations below
+    still run exactly the same."""
+    if req is None:
+        req = collect_punch_request()
+    else:
+        req.validate()
     if not show_confirmation(req):
         print("\nCancelled. Nothing was sent.")
         return

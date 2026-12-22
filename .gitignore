@@ -38,3 +38,12 @@ playwright-report/
 # Pytest
 .pytest_cache/
 .cache/
+
+# OneDrive sync-conflict copies (e.g. "foo - 複製.py") - never track
+*複製*
+
+# Local pre-recovery backups
+.migration-backup-*/
+
+# Real screenshot of the live form (shows employee name/ID)
+補打卡範例.png

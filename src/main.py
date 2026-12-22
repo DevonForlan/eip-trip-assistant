@@ -165,8 +165,11 @@ def confirm_on_server(pattern, result, detail):
     return result, f"{detail} | No matching document appeared on the server within a minute."
 
 
-def main():
-    trip = collect_trip_request()
+def main(trip=None):
+    """`trip` may be pre-filled (src/assistant.py); the confirmations below
+    still run exactly the same."""
+    if trip is None:
+        trip = collect_trip_request()
     confirmed = show_confirmation(trip)
 
     if not confirmed:
