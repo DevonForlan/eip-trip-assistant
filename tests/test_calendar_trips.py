@@ -81,9 +81,18 @@ def test_window_is_respected():
     assert [d for d, _ in days] == [date(2026, 12, 2)]
 
 
-def test_missing_url_is_a_clear_error(monkeypatch):
+def test_without_url_falls_back_to_browser_export(monkeypatch):
     monkeypatch.delenv("GCAL_ICAL_URL", raising=False)
-    with pytest.raises(ct.CalendarError):
+    monkeypatch.setattr(ct, "fetch_ics_via_browser", lambda: "BEGIN:VCALENDAR\nEND:VCALENDAR")
+    assert "BEGIN:VCALENDAR" in ct.fetch_ics()
+
+
+def test_expired_login_is_a_clear_error(monkeypatch):
+    def boom():
+        raise ct.CalendarError("Google login expired - run scripts/gcal_login.py to sign in again.")
+    monkeypatch.delenv("GCAL_ICAL_URL", raising=False)
+    monkeypatch.setattr(ct, "fetch_ics_via_browser", boom)
+    with pytest.raises(ct.CalendarError, match="login expired"):
         ct.fetch_ics()
 
 

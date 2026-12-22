@@ -49,7 +49,7 @@ def fetch_ics(url: str = None, timeout: int = 30) -> str:
     import requests
     url = url or os.environ.get("GCAL_ICAL_URL", "").strip()
     if not url:
-        raise CalendarError("GCAL_ICAL_URL is not set in .env.")
+        return fetch_ics_via_browser()
     try:
         r = requests.get(url, timeout=timeout)
         r.raise_for_status()
@@ -58,6 +58,66 @@ def fetch_ics(url: str = None, timeout: int = 30) -> str:
     if "BEGIN:VCALENDAR" not in r.text:
         raise CalendarError("The address did not return an iCal calendar.")
     return r.text
+
+
+GCAL_PROFILE = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "eip-gcal-profile"
+GCAL_PORT = 9333
+
+
+def _edge_path() -> str:
+    for p in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+              r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"):
+        if os.path.exists(p):
+            return p
+    raise CalendarError("msedge.exe not found.")
+
+
+def fetch_ics_via_browser(timeout_s: int = 120) -> str:
+    """Download the user's own calendar through Calendar's built-in export,
+    using a dedicated Edge profile (outside OneDrive) that stays logged in to
+    Google. Used when the workspace hides the private iCal address. Runs
+    headless; only the Edge process started here is closed afterwards. If the
+    Google login expired, raises CalendarError asking for a re-login."""
+    import subprocess
+    import tempfile
+    import time
+    import zipfile
+    from playwright.sync_api import sync_playwright
+
+    GCAL_PROFILE.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.Popen([_edge_path(), "--headless=new", f"--remote-debugging-port={GCAL_PORT}",
+                             f"--user-data-dir={GCAL_PROFILE}", "--no-first-run", "--disable-gpu",
+                             "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        with sync_playwright() as pw:
+            browser = None
+            for _ in range(30):
+                try:
+                    browser = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{GCAL_PORT}")
+                    break
+                except Exception:  # noqa: BLE001 - Edge is still starting
+                    time.sleep(1)
+            if browser is None:
+                raise CalendarError("Could not start the calendar browser.")
+            ctx = browser.contexts[0]
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.goto("https://calendar.google.com/calendar/u/0/r/settings/export", timeout=60000)
+            page.wait_for_timeout(4000)
+            if "accounts.google.com" in page.url or page.locator('a[href="exporticalzip"]').count() == 0:
+                raise CalendarError("Google login expired - run scripts/gcal_login.py to sign in again.")
+            with tempfile.TemporaryDirectory() as tmp:
+                with page.expect_download(timeout=timeout_s * 1000) as dl:
+                    page.locator('a[href="exporticalzip"]').click()
+                zpath = Path(tmp) / "cal.zip"
+                dl.value.save_as(zpath)
+                with zipfile.ZipFile(zpath) as z:
+                    names = [n for n in z.namelist() if n.lower().endswith(".ics")]
+                    if not names:
+                        raise CalendarError("The calendar export contained no .ics file.")
+                    return "\n".join(z.read(n).decode("utf-8", errors="replace") for n in names)
+    finally:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def _to_date(value) -> date:
