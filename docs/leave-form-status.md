@@ -1,42 +1,74 @@
-# Leave request (請假申請) - status
+# Leave request (請假申請, ESSF07) - status
 
-**Status: form discovered (read-only, 2026-12-22); filing flow NOT implemented.**
+**Status: fields verified on the live form (2026-12-22, nothing sent);
+filing flow NOT implemented yet.**
 
-## Verified on the live system (GET only, no values read or sent)
+Method: GET-only discovery (`scripts/discover_leave_form.py`), then the form
+opened in the logged-in Edge, inspected read-only (`scripts/inspect_leave_form.py`),
+plus one experiment on the unsent form (picker + 計算). No document was created.
 
-- The sidebar menu entry is `請假申請(ESSF07)` -> **FormID `ESSF07`**
-  (`EPIE001.aspx?FormID=ESSF07`, inner form `ESSF07.aspx`). Related, read-only
-  views: `請假資料(ESSQ08)`, `每日請假出差`. Other HR forms in the same menu:
-  ESSF03 補刷卡, ESSF04 加班申請, ESSF21 出差登記.
-- The form is reachable over pure HTTP with the same recipe as ESSF21.
-- Controls are `ESSQJ001_txt` ... `ESSQJ037_txt`, plus `ESSQJ019_t_txt` and
-  `ESSQJ033_t_txt` (a `_t_` companion suggests a coded picker, like the punch
-  reason - to be confirmed). Save-type buttons: `BtnSave`, `BtnSave2`,
-  `BtnTempSave`, `BtnPreRecord`.
-- Labels seen next to controls (positional guess, **confirm in the browser**):
-  `ESSQJ019` 假別, `ESSQJ025` 時數, `ESSQJ035` 天數, `ESSQJ026` 請假原因/備註
-  (textarea), `ESSQJ030` 代理人ID, `ESSQJ007` 請假人ID, `ESSQJ027..029` 直接主管.
+## Verified field map
 
-## Still unknown (must be confirmed, not assumed)
+| Field | id | Notes |
+|---|---|---|
+| 填單人 code / name | `ESSQJ004` / `005` | read-only, filled by EIP |
+| 請假人 code / name | `ESSQJ007` / `008` | defaults to the filer; picker `ESSQJ008_btn` |
+| 代理人 code / name | `ESSQJ030` / `031` | picker `ESSQJ031_btn`; whether it is **required** is unconfirmed |
+| 假別 code | `ESSQJ036` | **read-only, set only through the picker** `ESSQJ036_btn` (F2Single, double-click a row) |
+| 假別 name | `ESSQJ020` | read-only, shown after picking |
+| 開始日期 | `ESSQJ021` | `YYYY/MM/DD`, defaults to today, `chkdate` on blur |
+| 開始時間 | `ESSQJ022` | `HH:MM`, defaults to 09:00 |
+| 結束日期 | `ESSQJ023` | `YYYY/MM/DD`, defaults to today |
+| 結束時間 | `ESSQJ024` | `HH:MM`, defaults to 18:30 |
+| 時數 | `ESSQJ025` | **read-only, computed** by the 計算 button (`btnCount`) |
+| 天數 | `ESSQJ035` | read-only, computed |
+| 請假原因/備註 | `ESSQJ026` | textarea, editable |
+
+Hidden/duplicate controls (`ESSQJ019`, `019_t`, `033`, `033_t`, `034`, `037`) were not
+needed. Extra buttons: `btnRecord` 請假記錄, `btnDetail` 可休時數, `btnCardRecord` 刷卡記錄.
+
+**Send button:** `MasterPage_btnCreateToolSendForm` (title 傳送) in the wrapper frame
+`EPIE001.aspx?FormID=ESSF07` - the same arrangement as ESSF21 / ESSF03.
+Draft save is `MasterPage_btnCreateToolSaveForm` (not to be used).
+
+## Leave types offered by the picker (code - name), 14 + 4 + 10 = 24
+
+408 A.特休 | R1030 B.全薪病假 | 402 C.半薪病假 | 403 D.事假 | R1010 E.婚假 |
+R1013 F.八日喪假 | R1031 F.六日喪假 | R1032 F.三日喪假 | R1006 G.生理假 | R1012 H.產假 |
+R1009 I.產檢假 | R1028 J.陪產(檢)假 | R1007 K.公假 | R1005 L.公傷病假 | R1008 M.家庭照顧假 |
+R1018 N.榮譽假 | R1020 P.安胎假 | R1025 S.公假(教召) | R1026 T.健檢假 |
+R1035 彈性調整(19.特殊申請) | R1034 彈性育嬰留停 | R1023 謀職假 | R1014 天災假 | R1033 有薪事假
+
+Pick by the exact name, as the punch reason is picked - typing a code or name
+into the read-only field cannot work.
+
+## Experiment result (important)
+
+On an unsent form: type 408 (A.特休), 13:30-18:30, press 計算 -> the server
+answered with an alert **「請假核算量超出，故不能請假！」** and left 時數/天數 empty.
+So the form validates against the leave balance (or an allowed-time rule) at
+計算 time. Whether that was a zero balance or a time-window rule is **not yet known**.
+
+## Still unknown
 
 | Needed | Status |
 |---|---|
-| Which ids are start/end date and start/end time (likely ESSQJ020-024) | unlabeled in the HTML |
-| Leave type: free text or coded F2 picker, and the list of types | unknown |
-| Whether hours/days are typed or computed by the form | unknown |
-| Minimum unit, cross-day rule, hours validation, attachment requirement | unknown |
-| Is a late filing (補登) this same form? | unknown |
-| The real Send button id and the document-number success signal | unknown |
-| Duplicate-row pattern in the drafts folder | unknown |
+| Hours rule (lunch deduction, minimum unit, half-day times) | not observed - 計算 refused the one case tried |
+| Whether 代理人 is required; any other required fields | unconfirmed |
+| Attachment requirement | unconfirmed |
+| Cross-day rule | unconfirmed |
+| Success signal after send (document-number format) | unconfirmed - expected like ESSF21/ESSF03 (`單據:ESSF07 ... (number)`) |
+| Duplicate-row pattern in the drafts folder | unconfirmed |
+| Is 補登 (late filing) this same form? | unconfirmed |
 
 ## Next steps
 
-1. Open ESSF07 in the logged-in browser **without sending** and record, for
-   each field: id, label, editable or computed, picker or text, and what the
-   form's own validation says (same method used for ESSF03 / ESSF21).
-2. Build `src/leave_form.py` on the `src/punch_form.py` pattern (verified ids,
-   read-back check, duplicate-row regex, two-stage confirmation, never resend).
+1. Pick a leave type the user really has balance for, compute a real half-day /
+   full-day case on the unsent form, and record the hours/days returned.
+2. Build `src/leave_form.py` on the `src/punch_form.py` pattern: verified ids,
+   picker by name, 計算 and read-back of 時數, refuse to continue if 時數 is empty
+   or the balance alert appears, duplicate check, two-stage confirmation, never resend.
 3. Only then wire it into `src/assistant.py`.
 
-Until then `src/assistant.py` recognises a leave sentence and says so; it
-never opens or fills a leave form.
+Until then `src/assistant.py` recognises a leave sentence and says so; it never
+opens or fills a leave form.

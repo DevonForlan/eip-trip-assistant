@@ -75,11 +75,11 @@ gitignored, but OneDrive is syncing it. Consider deleting it
 | Trip: pure-HTTP read of the form | complete, read-only | live 2026-08; not re-run after the move |
 | Trip: pure-HTTP *send* | payload builder only (`http_trip_form.py`) | **never sent** - not a finished feature; the browser flow is the sender |
 | Missed punch (ESSF03) | complete (browser) | field ids verified on the live form 2026-10; unit-tested; **end-to-end send not re-run** |
-| Leave | **not implemented**; form discovered (ESSF07) | field meanings still to be confirmed - `docs/leave-form-status.md` |
+| Leave | **not implemented**; ESSF07 fields verified read-only | hours rule and required fields still to confirm - `docs/leave-form-status.md` |
 | Natural-language entry | trip + punch routed; leave recognised only | unit tests + dry-run |
 
 ## Blocked / needs a human
 
 1. VPN + 2FA (FortiClient) before any live check.
-2. Confirm the ESSF07 field meanings in the browser (no sending), then build the leave flow.
+2. Confirm the ESSF07 hours rule / required fields with a leave type that has balance, then build the leave flow.
 3. First live dry run of the punch flow up to - and not past - the final `y`.
