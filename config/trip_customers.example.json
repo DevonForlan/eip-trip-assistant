@@ -1,0 +1,6 @@
+{
+  "_comment": "Copy to config/trip_customers.json (gitignored) and fill in real values. A calendar event whose title contains any keyword is filed as a trip with this location and reason.",
+  "customers": [
+    {"name": "Example Corp", "keywords": ["Example", "EXC"], "location": "Example Corp 100 Sample Rd 4F", "reason": "System maintenance"}
+  ]
+}

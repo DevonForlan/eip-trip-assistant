@@ -6,3 +6,4 @@ python-dotenv>=1.0.0
 # Windows-only.
 requests>=2.32.0
 requests-negotiate-sspi>=0.5.2
+icalendar>=5.0.0

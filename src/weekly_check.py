@@ -99,7 +99,9 @@ def _grid_rows(page_html: str, table_id: str) -> list:
 
 
 def read_month(today: date):
-    """(punches, covered) for today's month. Raises if the server can't be read."""
+    """(punches, covered, trip_leave) for today's month. `covered` is every day
+    with a trip, leave or missed-punch form; `trip_leave` is only trip/leave
+    days. Raises if the server can't be read."""
     from http_eip_client import HttpEipClient
     first = today.replace(day=1).strftime("%Y/%m/%d")
     last = today.strftime("%Y/%m/%d")
@@ -113,7 +115,7 @@ def read_month(today: date):
         if len(row) > 5 and re.match(r"\d{4}-\d{2}-\d{2}$", row[4]) and re.match(r"\d{2}:\d{2}$", row[5]):
             punches.setdefault(row[4].replace("-", "/"), []).append(row[5])
 
-    covered = set()
+    covered, trip_leave = set(), set()
     page = _search(client, "src/EPI/EPII003/EPII003.aspx?FormID=ESSQ08", "ESSQ08.aspx",
                    first, last, "txtBeginDate_txt", "txtEndDate_txt")
     for row in _grid_rows(page, "gvESSQ08")[1:]:
@@ -123,12 +125,13 @@ def read_month(today: date):
         m = re.search(r"(\d{4}-\d{2}-\d{2})", text)
         if m:
             covered.add(m[1].replace("-", "/"))
+            trip_leave.add(m[1].replace("-", "/"))
 
     for r in client.fetch_sent_box_rows():
         if "補刷卡申請" in r["text"]:
             for d in re.findall(r"\d{4}/\d{2}/\d{2}(?!\s+\d{1,2}:\d{2}:\d{2})", r["text"]):
                 covered.add(d)
-    return punches, covered
+    return punches, covered, trip_leave
 
 
 # --- interaction ----------------------------------------------------------------
@@ -169,17 +172,71 @@ def file_gaps(gaps: list) -> None:
         builtins.input = real_input
 
 
+def calendar_trip_plan(today: date, trip_leave: set):
+    """([(date, customer)], notes): trip days from the Google calendar that
+    have no trip/leave record yet. Today and the next 7 days are included
+    (trips are often filed ahead). Calendar problems never block the rest."""
+    import calendar_trips as ct
+    notes = []
+    try:
+        customers = ct.load_customers()
+        ics = ct.fetch_ics()
+        days, skipped = ct.trip_days(ics, customers, today.replace(day=1), today + timedelta(days=7))
+    except ct.CalendarError as e:
+        return [], [f"日曆略過：{e}"]
+    if skipped:
+        notes.append("有重複性行程含客戶名稱，沒有自動處理，請手動確認：" + "、".join(skipped))
+    todo = [(d, c) for d, c in days if d.strftime("%Y/%m/%d") not in trip_leave]
+    return todo, notes
+
+
+def file_trips(todo: list) -> None:
+    """File one trip per (date, customer). These were approved in advance by
+    the user's standing instruction, so both per-form prompts are answered
+    `y`; main.py's own duplicate check still stops a same-day duplicate."""
+    import builtins
+    import main as trip_main
+    from trip_form import TripRequest
+
+    real_input = builtins.input
+
+    def approved_input(prompt=""):
+        if "Proceed?" in prompt or "really send" in prompt:
+            print(prompt + "y  [standing instruction]")
+            return "y"
+        raise SystemExit(f"[unexpected prompt, stopping without sending: {prompt!r}]")
+
+    builtins.input = approved_input
+    try:
+        for d, c in todo:
+            print(f"\n=== 出差 {d:%Y/%m/%d} {c['name']}")
+            trip_main.main(trip=TripRequest(
+                date=d.strftime("%Y/%m/%d"), start_time="09:00", end_time="18:30",
+                location=c["location"], reason=c["reason"], transport="", note=""))
+    finally:
+        builtins.input = real_input
+
+
 def main(argv: list) -> int:
     today = date.today()
     print(f"檢查 {today:%Y/%m} 本月至 {today - timedelta(days=1):%m/%d} 的刷卡紀錄...")
     try:
-        punches, covered = read_month(today)
+        punches, covered, trip_leave = read_month(today)
     except Exception as e:  # noqa: BLE001 - report, never guess
         print(f"[error] 讀不到 EIP 資料，沒有送出任何東西：{e}")
         return 1
+    trips, notes = calendar_trip_plan(today, trip_leave)
+    for n in notes:
+        print(f"[注意] {n}")
+    if trips:
+        print("\n日曆上標了客戶、但還沒有出差單的日子（會直接申請出差）：")
+        print("\n".join(f"  {d:%Y/%m/%d}  {c['name']}" for d, c in trips))
+    covered |= {d.strftime("%Y/%m/%d") for d, _ in trips}
     gaps = find_gaps(weekdays_before(today), punches, covered)
+    if "--dry-run" not in argv and trips:
+        file_trips(trips)
     if not gaps:
-        print("本月到昨天為止，沒有缺卡的上班日。")
+        print("\n本月到昨天為止，沒有缺卡的上班日。")
         return 0
     print(f"\n發現 {len(gaps)} 天缺卡：\n{describe(gaps)}")
     print("（週末已略過；國定假日系統不知道，請自行排除。）")

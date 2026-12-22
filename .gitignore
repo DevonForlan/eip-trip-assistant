@@ -47,3 +47,6 @@ playwright-report/
 
 # Real screenshot of the live form (shows employee name/ID)
 補打卡範例.png
+
+# Local customer presets (customer names/addresses)
+config/trip_customers.json
