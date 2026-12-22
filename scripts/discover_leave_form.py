@@ -13,13 +13,14 @@ What it does, in order, each step printing only names/ids, never values:
   3. With --form-id XXX, GETs that form exactly as the trip form is read
      (wrapper -> inner frame URL -> form) and lists its input/select ids.
 
-STATUS: written offline, NOT yet run against the real system - the sidebar
-path in step 2 is an assumption and may need adjusting on first run.
+STATUS: step 2 run against the real system 2026-12-22 (the sidebar HTML-escapes
+its quotes as &#39;, hence the unescape).
 
 Usage:
     python scripts/discover_leave_form.py
     python scripts/discover_leave_form.py --form-id ESSFxx
 """
+import html
 import re
 import sys
 from pathlib import Path
@@ -46,7 +47,7 @@ def main(argv):
     if form_id is None:
         resp = client._get(urljoin(client.base_url, TREE_PATH))
         resp.encoding = "utf-8"
-        entries = {(fid, title) for _, fid, title in CREATE_TAB.findall(resp.text)}
+        entries = {(fid, title) for _, fid, title in CREATE_TAB.findall(html.unescape(resp.text))}
         hits = sorted(e for e in entries if LEAVE_TITLE.search(e[1]))
         print(f"sidebar: HTTP {resp.status_code}, {len(entries)} form entries, {len(hits)} leave-like")
         for fid, title in hits:

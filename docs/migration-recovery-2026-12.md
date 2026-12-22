@@ -22,13 +22,7 @@ original (2026-10-27 vs 2026-08/09): `src/browser.py`, `src/duplicate_check.py`,
 `punch_row_pattern`, `find_rows_via_http`, `attach_context(fresh_session=)`),
 so the punch flow could not even import before this fix.
 
-They were adopted after the diffs were read, and turned out to be byte-identical
-to what is already on GitHub (`11bde9c`, 2026-10-27): the local git checkout was
-simply 3 commits behind `origin/main`, so that is the source of truth.
-The local `.git` inside OneDrive also became unusable for writes (index lock /
-`mmap failed`), so this change was committed from a clean clone outside OneDrive.
-**Recommendation:** treat the OneDrive folder as a working copy only; commit from
-a clone outside synced folders. The replaced originals are in
+They were adopted after the diffs were read. The replaced originals are in
 `.migration-backup-2026-12/` (gitignored, local only). All other `- 複製`
 files were byte-identical to their originals and were left in place
 (not deleted), only ignored by Git and pytest.
@@ -70,7 +64,8 @@ gitignored, but OneDrive is syncing it. Consider deleting it
 | Unit tests | 154 passed (144 existing + 10 new parser tests) |
 | Imports of all flows | OK |
 | Parser on the three sentences in the brief (`--dry-run`) | routes correctly |
-| Live HTTP session to EIP | **not run** - host did not resolve (VPN down; needs your login + 2FA) |
+| Live HTTP session (GET only): login, CollectData, ESSF21 form (144,496 bytes, all markers), drafts folder | **OK** on 2026-12-22 against the host named in the local `.env`. No VPN needed on the company network. The old host name no longer resolves, so a stale `EIP_URL` is the first thing to check if this ever fails |
+| Leave form discovery (GET only) | FormID `ESSF07` and control ids found - `docs/leave-form-status.md` |
 
 ## Feature status
 
@@ -80,11 +75,11 @@ gitignored, but OneDrive is syncing it. Consider deleting it
 | Trip: pure-HTTP read of the form | complete, read-only | live 2026-08; not re-run after the move |
 | Trip: pure-HTTP *send* | payload builder only (`http_trip_form.py`) | **never sent** - not a finished feature; the browser flow is the sender |
 | Missed punch (ESSF03) | complete (browser) | field ids verified on the live form 2026-10; unit-tested; **end-to-end send not re-run** |
-| Leave | **not started** | no FormID/fields known - `docs/leave-form-status.md` |
+| Leave | **not implemented**; form discovered (ESSF07) | field meanings still to be confirmed - `docs/leave-form-status.md` |
 | Natural-language entry | trip + punch routed; leave recognised only | unit tests + dry-run |
 
 ## Blocked / needs a human
 
 1. VPN + 2FA (FortiClient) before any live check.
-2. Leave form discovery (above).
+2. Confirm the ESSF07 field meanings in the browser (no sending), then build the leave flow.
 3. First live dry run of the punch flow up to - and not past - the final `y`.

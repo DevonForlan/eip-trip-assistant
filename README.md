@@ -114,7 +114,7 @@ and a second `y` before sending.
 |---|---|
 | Trip registration (ESSF21) | Complete; has filed real documents. Not re-run since the 2026-12 folder move |
 | Missed punch (ESSF03) | Complete; field ids verified on the live form. End-to-end send not re-run since the move |
-| Leave | **Not implemented** - FormID/fields undiscovered |
+| Leave | **Not implemented** - form found (ESSF07), field meanings still to confirm |
 | One-sentence entry | Trip and punch routed; leave recognised only |
 
 Recovery details and test report: [`docs/migration-recovery-2026-12.md`](docs/migration-recovery-2026-12.md).

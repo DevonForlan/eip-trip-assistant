@@ -1,34 +1,42 @@
-# Leave request (補請假 / 請假補登) - status
+# Leave request (請假申請) - status
 
-**Status: not implemented. Blocked on discovery; nothing here is guessed.**
+**Status: form discovered (read-only, 2026-12-22); filing flow NOT implemented.**
 
-## What is actually known
+## Verified on the live system (GET only, no values read or sent)
 
-Only that the sidebar of the HR forms module has a menu entry labelled
-`請假申請(E..` (truncated in `config/selectors.discovered.json`, the 2026-08
-sidebar capture). Next to it: `出差登記(ESSF21)` and `補刷卡申請(ESSF03)`.
+- The sidebar menu entry is `請假申請(ESSF07)` -> **FormID `ESSF07`**
+  (`EPIE001.aspx?FormID=ESSF07`, inner form `ESSF07.aspx`). Related, read-only
+  views: `請假資料(ESSQ08)`, `每日請假出差`. Other HR forms in the same menu:
+  ESSF03 補刷卡, ESSF04 加班申請, ESSF21 出差登記.
+- The form is reachable over pure HTTP with the same recipe as ESSF21.
+- Controls are `ESSQJ001_txt` ... `ESSQJ037_txt`, plus `ESSQJ019_t_txt` and
+  `ESSQJ033_t_txt` (a `_t_` companion suggests a coded picker, like the punch
+  reason - to be confirmed). Save-type buttons: `BtnSave`, `BtnSave2`,
+  `BtnTempSave`, `BtnPreRecord`.
+- Labels seen next to controls (positional guess, **confirm in the browser**):
+  `ESSQJ019` 假別, `ESSQJ025` 時數, `ESSQJ035` 天數, `ESSQJ026` 請假原因/備註
+  (textarea), `ESSQJ030` 代理人ID, `ESSQJ007` 請假人ID, `ESSQJ027..029` 直接主管.
 
-## What is NOT known (and must be read from the live system)
+## Still unknown (must be confirmed, not assumed)
 
-| Needed | Why it cannot be assumed |
+| Needed | Status |
 |---|---|
-| FormID | The label is truncated. The two known FormIDs (ESSF21, ESSF03) do not follow the menu order |
-| Field ids (leave type, start/end date + time, hours, reason, attachment) | Trip and punch forms use opaque ids (`ESSCCDJ0xx`, `ESSBSK0xx`) |
-| Whether leave type is free text or a coded F2 picker | The punch form's reason is a coded F2 picker, not free text (typed names fail validation) |
-| Minimum unit, cross-day rule, hours calculation, attachment requirement | Server/tenant rules |
-| Whether a "late filing" (補登) is the same form or a separate one | Unknown |
+| Which ids are start/end date and start/end time (likely ESSQJ020-024) | unlabeled in the HTML |
+| Leave type: free text or coded F2 picker, and the list of types | unknown |
+| Whether hours/days are typed or computed by the form | unknown |
+| Minimum unit, cross-day rule, hours validation, attachment requirement | unknown |
+| Is a late filing (補登) this same form? | unknown |
+| The real Send button id and the document-number success signal | unknown |
+| Duplicate-row pattern in the drafts folder | unknown |
 
-## Next steps (need the corporate VPN)
+## Next steps
 
-1. `python scripts/discover_leave_form.py` - read-only (GET only); lists the
-   leave-like menu entries with their FormIDs. Written offline and **not yet
-   run**; if the sidebar is built client-side it will say so, and the FormID
-   can be read from the menu item's `createTab(...)` call in the browser.
-2. `python scripts/discover_leave_form.py --form-id <ESSFxx>` - lists the
-   form's control ids.
-3. Build `src/leave_form.py` on the same pattern as `src/punch_form.py`
-   (verified ids, read-back check, F2 picker handling, duplicate-row regex,
-   two-stage confirmation) and record the evidence in `docs/`.
+1. Open ESSF07 in the logged-in browser **without sending** and record, for
+   each field: id, label, editable or computed, picker or text, and what the
+   form's own validation says (same method used for ESSF03 / ESSF21).
+2. Build `src/leave_form.py` on the `src/punch_form.py` pattern (verified ids,
+   read-back check, duplicate-row regex, two-stage confirmation, never resend).
+3. Only then wire it into `src/assistant.py`.
 
 Until then `src/assistant.py` recognises a leave sentence and says so; it
 never opens or fills a leave form.
