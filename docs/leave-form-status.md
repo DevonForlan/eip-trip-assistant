@@ -1,7 +1,8 @@
 # Leave request (請假申請, ESSF07) - status
 
-**Status: fields verified on the live form (2026-12-22, nothing sent);
-filing flow NOT implemented yet.**
+**Status: `src/leave_form.py` implemented and used once live (2026-12-22, full-day
+B.全薪病假: 計算 returned 8.0 h / 1 day, filed successfully). Not yet wired into
+`assistant.py`; there is no interactive `leave_main.py` yet.**
 
 Method: GET-only discovery (`scripts/discover_leave_form.py`), then the form
 opened in the logged-in Edge, inspected read-only (`scripts/inspect_leave_form.py`),
@@ -60,6 +61,14 @@ So the form validates against the leave balance (or an allowed-time rule) at
 | Success signal after send (document-number format) | unconfirmed - expected like ESSF21/ESSF03 (`單據:ESSF07 ... (number)`) |
 | Duplicate-row pattern in the drafts folder | unconfirmed |
 | Is 補登 (late filing) this same form? | unconfirmed |
+
+## Learned from the first real filing
+
+- 時數/天數 for a full day 09:00-18:30 = 8.0 h / 1 day (lunch excluded).
+- The balance alert seen earlier with 特休 did not occur with 全薪病假.
+- Document numbers are per form type: a leave and a trip can both be `…0015`.
+- Withdrawing a sent form (抽單): open `EPIE001.aspx?FormID=<id>&FormType=Sent&formStatus=Display&sheetNo=<n>`,
+  click `MasterPage_btnDisplayToolWithDraw`, accept the confirm, `MasterPage_btWithDrawOK`.
 
 ## Next steps
 

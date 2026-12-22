@@ -114,7 +114,7 @@ and a second `y` before sending.
 |---|---|
 | Trip registration (ESSF21) | Complete; has filed real documents. Not re-run since the 2026-12 folder move |
 | Missed punch (ESSF03) | Complete; field ids verified on the live form. End-to-end send not re-run since the move |
-| Leave | **Not implemented** - ESSF07 fields verified; hours rule still to confirm |
+| Leave | `src/leave_form.py` used once live (full-day sick leave); not yet in `assistant.py`, no interactive CLI |
 | One-sentence entry | Trip and punch routed; leave recognised only |
 
 Recovery details and test report: [`docs/migration-recovery-2026-12.md`](docs/migration-recovery-2026-12.md).
