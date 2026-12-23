@@ -34,7 +34,7 @@ EIP URL: http://eip.example.com/EFNET/
 
 Searching for the text `出差登記` ("trip registration") found 6 candidate elements, ranked by likelihood. These are candidates, not a single guess - confirm the right one by hand:
 
-| tag | type | id | name | label（推測） | text | frame | 建議 selector |
+| tag | type | id | name | label (inferred) | text | frame | suggested selector |
 |---|---|---|---|---|---|---|---|
 | a |  | ESSF21 |  |  | 出差登記.. | c/_Common/AppUtil/FrameSet/platform.aspx | `#ESSF21` |
 | td |  |  |  |  | 出差登記(E.. | /_Common/AppUtil/FrameSet/titlebar1.aspx | `td#tdMenu_1 > table > tbody > tr > td:nth-of-type(2)` |
@@ -77,7 +77,7 @@ Full detail (including outerHTML / xpath) is written to `config/selectors.discov
 
 395 input / select / textarea / button elements found, scanning all frames recursively. Label and text cells quote the live page verbatim:
 
-| tag | type | id | name | label（推測） | text | frame | 建議 selector |
+| tag | type | id | name | label (inferred) | text | frame | suggested selector |
 |---|---|---|---|---|---|---|---|
 | input | hidden | __VIEWSTATE | __VIEWSTATE |  |  | /_Common/AppUtil/FrameSet/titlebar1.aspx | `#__VIEWSTATE` |
 | input | hidden | __VIEWSTATEGENERATOR | __VIEWSTATEGENERATOR |  |  | /_Common/AppUtil/FrameSet/titlebar1.aspx | `#__VIEWSTATEGENERATOR` |
@@ -477,7 +477,7 @@ Full detail (including outerHTML / xpath) is written to `config/selectors.discov
 
 ### Checkboxes (3)
 
-| tag | type | id | name | label（推測） | text | frame | 建議 selector |
+| tag | type | id | name | label (inferred) | text | frame | suggested selector |
 |---|---|---|---|---|---|---|---|
 | input | checkbox | ESSCCDJ023_chk | ESSCCDJ023$chk |  |  | FRM&AFormStatus=CREATE&ProductName=EFNET | `#ESSCCDJ023_chk` |
 | input | checkbox | ESSCCDJ023_1_chk | ESSCCDJ023_1$chk |  |  | FRM&AFormStatus=CREATE&ProductName=EFNET | `#ESSCCDJ023_1_chk` |
@@ -485,7 +485,7 @@ Full detail (including outerHTML / xpath) is written to `config/selectors.discov
 
 ### Radios (5)
 
-| tag | type | id | name | label（推測） | text | frame | 建議 selector |
+| tag | type | id | name | label (inferred) | text | frame | suggested selector |
 |---|---|---|---|---|---|---|---|
 | input | radio | MasterPage_rblCreateToolImportant_0 | MasterPage$rblCreateToolImportant | 低 |  | c/EPI/EPIE001/EPIE001.aspx?FormID=ESSF21 | `#MasterPage_rblCreateToolImportant_0` |
 | input | radio | MasterPage_rblCreateToolImportant_1 | MasterPage$rblCreateToolImportant | 普通 |  | c/EPI/EPIE001/EPIE001.aspx?FormID=ESSF21 | `#MasterPage_rblCreateToolImportant_1` |
