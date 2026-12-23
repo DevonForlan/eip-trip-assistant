@@ -66,11 +66,11 @@ sign-in is always performed by the browser via Windows Integrated Authentication
 
 ### One sentence (trip / missed punch)
 
-The requests below are English translations of the original examples. Use `--dry-run` to verify parsing before attempting a live submission; English parser support has not been verified by this documentation update.
+The natural-language parser currently recognizes Traditional Chinese keywords only. The following original input examples are retained as functional command arguments, not translated prose. The first requests a business trip in Taipei for customer system maintenance; the second requests a missed clock-out punch. Use `--dry-run` before any live submission.
 
 ```powershell
-python src/assistant.py "Request a business trip on 12/24 from 09:00 to 18:00 in Taipei for customer system maintenance"
-python src/assistant.py "Request a missed clock-out punch for yesterday at 18:05 because I forgot to clock out"
+python src/assistant.py "幫我申請 12/24 09:00～18:00 出差，地點台北，事由客戶系統維護"
+python src/assistant.py "幫我補登昨天 18:05 的下班打卡，原因是忘記打卡"
 python src/assistant.py --dry-run "..."    # parse only - nothing is opened or sent
 ```
 
